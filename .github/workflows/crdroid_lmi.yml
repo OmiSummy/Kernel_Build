@@ -23,7 +23,7 @@ jobs:
         git clone --depth 1 --single-branch -b 16.0-lmi https://github.com/crdroidandroid/android_kernel_xiaomi_sm8250.git ~/android_kernel_xiaomi_sm8250
         cd ~/android_kernel_xiaomi_sm8250
         rmdir KernelSU-Next 2>/dev/null || true
-        curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s v3.4.2-legacy
+        curl -LSs "https://raw.githubusercontent.com/KernelSU-Next/KernelSU-Next/next/kernel/setup.sh" | bash -s v3.4.0-legacy
         test -f KernelSU-Next/kernel/Kconfig && echo KSU-OK
         export KBUILD_BUILD_USER=builder
         export KBUILD_BUILD_HOST=linux
