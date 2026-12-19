@@ -28,14 +28,16 @@ jobs:
         export KBUILD_BUILD_HOST=linux
         export MAKE_ARGS="ARCH=arm64 O=out LLVM=1 LLVM_IAS=1 CLANG_TRIPLE=aarch64-linux-gnu- CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_COMPAT=arm-linux-gnueabi-"
         make -j"$(nproc)" $MAKE_ARGS lmi_defconfig
-        scripts/config --file out/.config -d KSU_MANUAL_HOOK -d KSU_KPROBES_HOOK -d KPROBE_EVENTS -d KRETPROBES -d KPROBES -d BUILD_ARM64_UNCOMPRESSED_KERNEL -e KSU_SYSCALL_TABLE_HOOK -e KSU -e BUILD_ARM64_KERNEL_COMPRESSION_GZIP
+        perl -0pi -e 's/(SYSCALL_DEFINE4\(reboot, int, magic1, int, magic2, unsigned int cmd,\n\s*void __user \*, arg\)\n\{)/$1\n\textern int ksu_handle_sys_reboot(int, int, unsigned int, void __user **);\n\tksu_handle_sys_reboot(magic1, magic2, cmd, \&arg);/' kernel/reboot.c
+        grep -n -A5 'SYSCALL_DEFINE4(reboot' kernel/reboot.c
+        scripts/config --file out/.config -d KSU_SYSCALL_TABLE_HOOK -d KSU_KPROBES_HOOK -d KPROBE_EVENTS -d KRETPROBES -d KPROBES -d BUILD_ARM64_UNCOMPRESSED_KERNEL -e KSU_MANUAL_HOOK -e KSU -e BUILD_ARM64_KERNEL_COMPRESSION_GZIP
         scripts/config --file out/.config -e CRYPTO_ZSTD
         make -j"$(nproc)" $MAKE_ARGS olddefconfig
-        grep -E '^CONFIG_(KPROBES|KRETPROBES|KPROBE_EVENTS|HAVE_SYSCALL_TRACEPOINTS|KSU|KSU_KPROBES_HOOK|BUILD_ARM64_KERNEL_COMPRESSION_GZIP)=' out/.config
+        grep -E '^(# )?CONFIG_(KSU|KSU_MANUAL_HOOK|KSU_SYSCALL_TABLE_HOOK|KSU_KPROBES_HOOK|KPROBES|CRYPTO_ZSTD|ZRAM_DEF_COMP|BUILD_ARM64_KERNEL_COMPRESSION_GZIP)[ =]' out/.config
         grep -E '^CONFIG_CRYPTO_ZSTD=' out/.config
         set -o pipefail
         make -j"$(nproc)" $MAKE_ARGS 2>&1 | tee build.log
-        grep -m1 'KernelSU-Next: Hook mode' build.log
+        grep -m1 'Hook mode' build.log
         find out/arch/arm64/boot/dts/vendor/qcom -name '*.dtb' -exec cat {} + > out/arch/arm64/boot/dtb
         cat out/include/config/kernel.release
         ls -lh out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dtb out/arch/arm64/boot/dtbo.img
