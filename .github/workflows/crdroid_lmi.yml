@@ -33,7 +33,7 @@ jobs:
         scripts/config --file out/.config -d KSU_SYSCALL_TABLE_HOOK -d KSU_KPROBES_HOOK -d KPROBE_EVENTS -d KRETPROBES -d KPROBES -d BUILD_ARM64_UNCOMPRESSED_KERNEL -e KSU_MANUAL_HOOK -e KSU -e BUILD_ARM64_KERNEL_COMPRESSION_GZIP
         scripts/config --file out/.config -e CRYPTO_ZSTD
         make -j"$(nproc)" $MAKE_ARGS olddefconfig
-        grep -E '^(# )?CONFIG_(KSU|KSU_MANUAL_HOOK|KSU_SYSCALL_TABLE_HOOK|KSU_KPROBES_HOOK|KPROBES|CRYPTO_ZSTD|ZRAM_DEF_COMP|BUILD_ARM64_KERNEL_COMPRESSION_GZIP)[ =]' out/.config
+        grep -E '^(# )?CONFIG_(KSU|KSU_MANUAL_HOOK|KSU_SYSCALL_TABLE_HOOK|KSU_KPROBES_HOOK|KPROBES|ZRAM_DEF_COMP|BUILD_ARM64_KERNEL_COMPRESSION_GZIP)[ =]' out/.config
         grep -E '^CONFIG_CRYPTO_ZSTD=' out/.config
         set -o pipefail
         make -j"$(nproc)" $MAKE_ARGS 2>&1 | tee build.log
